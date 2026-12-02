@@ -34,6 +34,14 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print('%s - %s' % (self.address_string(), fmt % args))
 
+    def end_headers(self):
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+        self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+        self.send_header('Content-Security-Policy', "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'")
+        super().end_headers()
+
     def send_json(self, status, payload, cookie=None, clear_cookie=False):
         body = json.dumps(payload).encode('utf-8')
         self.send_response(status)
@@ -51,10 +59,16 @@ class Handler(SimpleHTTPRequestHandler):
     def read_json(self):
         if self.headers.get_content_type() != 'application/json':
             raise ValueError('Send a JSON request.')
-        length = int(self.headers.get('Content-Length', '0'))
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+        except ValueError:
+            raise ValueError('Invalid request size.')
         if length < 2 or length > 8192:
             raise ValueError('Invalid request size.')
-        return json.loads(self.rfile.read(length))
+        data = json.loads(self.rfile.read(length))
+        if not isinstance(data, dict):
+            raise ValueError('Invalid request data.')
+        return data
 
     def session_user(self):
         cookie = self.headers.get('Cookie', '')

@@ -28,6 +28,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+        self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
         if cookie:
             self.send_header('Set-Cookie', 'sid=%s; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800' % cookie)
         elif clear_cookie:
