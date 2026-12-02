@@ -1,1 +1,1 @@
-﻿# This app uses Python's standard library and has no external packages.
+﻿psycopg[binary]>=3.2,<4

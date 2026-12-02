@@ -1,10 +1,10 @@
 ﻿from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse
-import hashlib, hmac, json, secrets, sqlite3, time, re, os
+import hashlib, hmac, json, secrets, sqlite3, time, re
 
 ROOT = Path(__file__).resolve().parent
-DB_PATH = Path(os.environ.get('DATABASE_PATH', str(ROOT / 'accounts.sqlite3'))).resolve()
+DB_PATH = ROOT / 'accounts.sqlite3'
 ITERATIONS = 310_000
 EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
 
@@ -148,10 +148,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(500, {'error': 'The server could not complete that request.'})
 
 if __name__ == '__main__':
-    host = '0.0.0.0' if 'PORT' in os.environ else '127.0.0.1'
-    port = int(os.environ.get('PORT', '8000'))
-    print('Login system listening on %s:%s (Ctrl+C to stop)' % (host, port))
-    ThreadingHTTPServer((host, port), Handler).serve_forever()
+    print('Login system: http://127.0.0.1:8000 (Ctrl+C to stop)')
+    ThreadingHTTPServer(('127.0.0.1', 8000), Handler).serve_forever()
+
 
 
 

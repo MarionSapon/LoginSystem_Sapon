@@ -1,3 +1,7 @@
+﻿# Local database and secrets. Never commit account data or deployment credentials.
 accounts.sqlite3
+.env
+.env.*
 __pycache__/
 *.py[cod]
+.vercel/

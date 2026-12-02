@@ -1,24 +1,29 @@
 ﻿# Login System
 
-This app serves its sign-in page and API from one Python server. Account records, password hashes, one-time recovery hashes, and sessions are stored in SQLite.
+This project supports local development and Vercel deployment.
+
+- Locally, `server.py` stores accounts in `accounts.sqlite3`.
+- On Vercel, Python Functions in `api/` store accounts and sessions in a Neon Postgres database configured with `DATABASE_URL`.
+
+Passwords and one-time recovery codes are stored as salted PBKDF2 hashes. The recovery code is shown only once after account creation.
 
 ## Run locally
 
 1. Install Python 3.9 or newer.
-2. In this folder, run `py -3 server.py` on Windows (or `python3 server.py` on macOS/Linux).
+2. Run `py -3 server.py` on Windows (or `python3 server.py` on macOS/Linux).
 3. Open `http://127.0.0.1:8000`.
 
-The local database is created as `accounts.sqlite3`. Do not open `index.html` directly from File Explorer; use the server address.
+The local SQLite database is created automatically. Do not open `index.html` directly from File Explorer; use the server address.
 
-## Deploy on Render
+## Deploy on Vercel
 
-1. Push this project to a GitHub repository. Keep the repository private if you prefer, and make sure `accounts.sqlite3` is excluded by `.gitignore`.
-2. In Render, create a **Web Service** and connect the GitHub repository.
-3. Set the **Build Command** to `pip install -r requirements.txt` and the **Start Command** to `python server.py`.
-4. For SQLite data to survive restarts and deploys, attach a persistent disk with mount path `/var/data`.
-5. Add the environment variable `DATABASE_PATH` with value `/var/data/accounts.sqlite3`.
-6. Deploy and open the HTTPS URL Render provides.
+1. Create a Neon Postgres project and copy its **pooled connection string**. Keep this string private.
+2. Import the GitHub repository `LoginSystem_Sapon` into Vercel. Select the project root as the root directory. Vercel uses the Python functions in `api/` and serves the root HTML, CSS, and JavaScript files.
+3. In Vercel project settings, add the environment variable `DATABASE_URL` with the Neon connection string. Set it for Production and Preview if you use preview deployments.
+4. Deploy. The database tables are created automatically when an API function first runs.
 
-The server reads Render's `PORT` environment variable and binds to `0.0.0.0` when that variable exists. Render Free web services do not support persistent disks, so SQLite data on a free service can be lost when it restarts or redeploys. A persistent disk requires a paid service. See [Render's free service limits](https://render.com/docs/free) and [persistent disk guide](https://render.com/docs/disks).
+The deployed Neon database starts empty; users in your local `accounts.sqlite3` are not copied. After code changes, commit and push to GitHub to trigger a new deployment.
 
-This is a learning project using Python's built-in HTTP server. Before using real accounts publicly, move it to a production web framework/server and add protections such as login rate limits.
+Vercel's Python runtime is currently in beta, and its free Hobby plan is for personal, non-commercial projects. Vercel Functions have a read-only filesystem apart from temporary storage, so the deployed version uses Neon instead of SQLite. See [Vercel Python runtime](https://vercel.com/docs/functions/runtimes/python), [Vercel filesystem limits](https://vercel.com/docs/functions/runtimes), and [Hobby plan details](https://vercel.com/docs/plans/hobby).
+
+This is a learning project. Use test accounts, not real passwords or sensitive personal information.
